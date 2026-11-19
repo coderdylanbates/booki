@@ -58,4 +58,16 @@ describe('GET /api/v1/books', () => {
     expect(res.body).toEqual([])
     expect(bookDb.getBooksByUserId).not.toHaveBeenCalled()
   })
+
+  it('returns 500 when the database fails', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.mocked(userDb.getUserByAuth0Id).mockRejectedValue(
+      new Error('database is down'),
+    )
+
+    const res = await request(server).get('/api/v1/books')
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ message: 'Something went wrong' })
+  })
 })
