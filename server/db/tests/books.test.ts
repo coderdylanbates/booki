@@ -26,4 +26,10 @@ describe('getBooksByUserId', () => {
       'The Selfish Gene',
     ])
   })
+
+  it('returns an empty list when that person has no books', async () => {
+    const books = await getBooksByUserId(99)
+
+    expect(books).toEqual([])
+  })
 })
