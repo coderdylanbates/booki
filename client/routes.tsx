@@ -1,3 +1,11 @@
 import { createRoutesFromElements, Route } from 'react-router'
+
 import App from './components/App.tsx'
-export default createRoutesFromElements(<Route index element={<App />} />)
+import SignUpForm from './components/SignUpForm.tsx'
+
+export default createRoutesFromElements(
+  <>
+    <Route path="/" element={<App />} />
+    <Route path="/signup" element={<SignUpForm />} />
+  </>,
+)
