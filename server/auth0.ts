@@ -5,8 +5,8 @@ import { JwtPayload } from 'jsonwebtoken'
 import jwks from 'jwks-rsa'
 
 // TODO: set the domain and audience (API Identifier)
-const domain = 'https://'
-const audience = 'https://'
+const domain = 'https://dev-mqmj6y05wt76wb4y.au.auth0.com'
+const audience = 'https://booki/api'
 
 const checkJwt = jwt({
   secret: jwks.expressJwtSecret({
