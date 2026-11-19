@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
       domain="dev-mqmj6y05wt76wb4y.au.auth0.com"
       clientId="iHAnkHG7tb2KpyeFaeMLGfWS29cvymdV"
       authorizationParams={{
-        redirect_uri: window.location.origin,
+        redirect_uri: `${window.location.origin}/auth/callback`,
         audience: 'https://booki/api',
       }}
     >
