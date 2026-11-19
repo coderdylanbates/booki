@@ -49,4 +49,20 @@ describe('Shelf', () => {
     expect(link.getAttribute('href')).toBe('/books/1')
     expect(screen.getByText('Andrew Huberman')).toBeTruthy()
   })
+
+  it('shows an empty shelf when the person has no books', () => {
+    vi.mocked(useBooks).mockReturnValue({
+      data: [],
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useBooks>)
+
+    render(
+      <MemoryRouter>
+        <Shelf />
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByText('Nothing here yet.')).toBeTruthy()
+  })
 })
