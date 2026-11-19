@@ -48,4 +48,14 @@ describe('GET /api/v1/books', () => {
     expect(res.body[0].title).toBe('Protocols')
     expect(bookDb.getBooksByUserId).toHaveBeenCalledWith(1)
   })
+
+  it('returns an empty list when the signed-in person has no users row', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue(undefined)
+
+    const res = await request(server).get('/api/v1/books')
+
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual([])
+    expect(bookDb.getBooksByUserId).not.toHaveBeenCalled()
+  })
 })
