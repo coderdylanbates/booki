@@ -15,11 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
      * TODO: replace domain, clientId, and audience
      */
     <Auth0Provider
-      domain=""
-      clientId=""
+      domain="dev-mqmj6y05wt76wb4y.au.auth0.com"
+      clientId="iHAnkHG7tb2KpyeFaeMLGfWS29cvymdV"
       authorizationParams={{
         redirect_uri: window.location.origin,
-        audience: '',
+        audience: 'https://booki/api',
       }}
     >
       <QueryClientProvider client={queryClient}>
