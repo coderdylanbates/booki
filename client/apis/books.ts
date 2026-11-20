@@ -1,0 +1,13 @@
+import request from 'superagent'
+
+import { Book } from '../../models/book.ts'
+
+const rootURL = new URL(`/api/v1`, document.baseURI)
+
+export async function getBooks(token: string): Promise<Book[]> {
+  const response = await request
+    .get(`${rootURL}/books`)
+    .set('Authorization', `Bearer ${token}`)
+
+  return response.body as Book[]
+}
