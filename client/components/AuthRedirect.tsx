@@ -23,7 +23,7 @@ export default function AuthRedirect() {
 
     started.current = true
 
-    async function finishSignUp() {
+    async function finishAuthentication() {
       try {
         if (!user?.email) {
           throw new Error('User email is missing')
@@ -42,13 +42,13 @@ export default function AuthRedirect() {
         // WE MAY NEED TO CHANGE ROUTE NAME LATER.
         navigate('/shelf', { replace: true })
       } catch (err) {
-        console.error('Signup failed:', err)
+        console.error('Authentication failed:', err)
         started.current = false
-        setError('Unable to finish signup. Please try again.')
+        setError('Unable to finish authentication. Please try again.')
       }
     }
 
-    void finishSignUp()
+    void finishAuthentication()
   }, [isLoading, isAuthenticated, user, getAccessTokenSilently, navigate])
 
   if (error) {

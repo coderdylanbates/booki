@@ -12,6 +12,14 @@ export default function LandingPage() {
     })
   }
 
+  async function handleLogin() {
+    await loginWithRedirect({
+      authorizationParams: {
+        prompt: 'login',
+      },
+    })
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#e9e7e4] font-sans text-[#1c1a17] antialiased">
       <header className="flex items-start justify-between gap-6 px-8 pt-10">
@@ -24,12 +32,14 @@ export default function LandingPage() {
           </p>
         </div>
         <nav className="flex shrink-0 items-center gap-4">
-          <a
-            href="/login"
-            className="rounded-full border border-[#2b2724] px-7 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:bg-[#1c1a17] hover:text-[#e9e7e4]"
+          <button
+            type="button"
+            onClick={handleLogin}
+            disabled={isLoading}
+            className="rounded-full border border-[#2b2724] px-7 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors hover:bg-[#1c1a17] hover:text-[#e9e7e4] disabled:opacity-50"
           >
             Log in
-          </a>
+          </button>
 
           <button
             type="button"
