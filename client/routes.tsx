@@ -2,14 +2,14 @@ import { createRoutesFromElements, Route } from 'react-router'
 
 import App from './components/App.tsx'
 import AuthRedirect from './components/AuthRedirect.tsx'
+import LandingPage from './components/LandingPage.tsx'
 import Shelf from './components/Shelf.tsx'
-import SignUpForm from './components/SignUpForm.tsx'
 
 export default createRoutesFromElements(
   <>
-    <Route path="/" element={<App />} />
+    <Route index element={<LandingPage />} />
+    <Route path="/app" element={<App />} />
     <Route path="shelf" element={<Shelf />} />
-    <Route path="/signup" element={<SignUpForm />} />
     <Route path="/auth/callback" element={<AuthRedirect />} />
   </>,
 )
