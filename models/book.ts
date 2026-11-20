@@ -1,0 +1,11 @@
+export interface Book {
+  id: number
+  user_id: number
+  title: string
+  author: string
+  status: string
+  current_page: number | null
+  total_pages: number | null
+  rating: number | null
+  review: string | null
+}

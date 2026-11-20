@@ -1,0 +1,21 @@
+import { useAuth0 } from '@auth0/auth0-react'
+import { useQuery } from '@tanstack/react-query'
+
+import { getBooks } from '../apis/books.ts'
+
+const audience = 'https://booki/api'
+
+export function useBooks() {
+  const { getAccessTokenSilently, isAuthenticated } = useAuth0()
+
+  return useQuery({
+    queryKey: ['books'],
+    enabled: isAuthenticated,
+    queryFn: async () => {
+      const token = await getAccessTokenSilently({
+        authorizationParams: { audience },
+      })
+      return getBooks(token)
+    },
+  })
+}
