@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest'
 
 import connection from '../connection.ts'
-import { getBooksByUserId } from '../books.ts'
+import { createBook, getBooksByUserId } from '../books.ts'
 
 beforeAll(async () => {
   await connection.migrate.latest()
@@ -31,5 +31,22 @@ describe('getBooksByUserId', () => {
     const books = await getBooksByUserId(99)
 
     expect(books).toEqual([])
+  })
+})
+
+describe('createBook', () => {
+  it('adds the book to that person as a wishlist item', async () => {
+    const book = await createBook(1, 'Winnie the Pooh', 'A. A. Milne')
+
+    expect(book).toMatchObject({
+      user_id: 1,
+      title: 'Winnie the Pooh',
+      author: 'A. A. Milne',
+      status: 'wishlist',
+    })
+    expect(typeof book.id).toBe('number')
+
+    const books = await getBooksByUserId(1)
+    expect(books).toHaveLength(4)
   })
 })
