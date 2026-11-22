@@ -2,34 +2,167 @@ import { useAuth0 } from '@auth0/auth0-react'
 import { Link } from 'react-router'
 
 import { useBooks } from '../hooks/useBooks.ts'
+import type { Book } from '../../models/book.ts'
+
+const statusLabels: Record<string, string> = {
+  wishlist: 'Wishlist',
+  reading: 'Reading',
+  finished: 'Finished',
+}
+
+function Star({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="h-9 w-9"
+      fill={filled ? '#eab308' : 'none'}
+      stroke={filled ? '#eab308' : '#6b6357'}
+      strokeWidth="1.5"
+    >
+      <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" />
+    </svg>
+  )
+}
+
+function Cover({ book }: { book: Book }) {
+  if (book.cover_url) {
+    return (
+      <img
+        src={book.cover_url}
+        alt=""
+        className="h-[280px] w-[190px] shrink-0 border border-[#2b2724]/40 object-cover"
+      />
+    )
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-[280px] w-[190px] shrink-0 items-center justify-center border border-[#2b2724]/40 bg-[#ddd8ce]"
+    >
+      <svg
+        viewBox="0 0 190 280"
+        className="h-full w-full"
+        stroke="#b7b1a8"
+        strokeWidth="1"
+      >
+        <line x1="0" y1="0" x2="190" y2="280" />
+        <line x1="190" y1="0" x2="0" y2="280" />
+      </svg>
+    </div>
+  )
+}
+
+function BookRow({ book }: { book: Book }) {
+  const status = statusLabels[book.status] ?? book.status
+  const rating = book.rating ?? 0
+  const progress =
+    book.total_pages && book.total_pages > 0
+      ? Math.min(
+          100,
+          Math.round(((book.current_page ?? 0) / book.total_pages) * 100),
+        )
+      : 0
+
+  return (
+    <li className="border-b border-[#2b2724]/40 py-10">
+      <div className="flex gap-8">
+        <Cover book={book} />
+
+        <div className="min-w-0 flex-1">
+          <Link
+            to={`/books/${book.id}`}
+            className="font-display text-[64px] leading-[1.05] hover:text-[#6d28d9]"
+          >
+            {book.title}
+          </Link>
+          <p className="mt-0.5 text-[36px] text-[#6b6357]">{book.author}</p>
+
+          {book.status === 'reading' && book.total_pages ? (
+            <div className="mt-5 w-full max-w-[654px]">
+              <div className="h-[36px] w-full border border-[#1c1a17]">
+                <div
+                  className="h-full bg-[#595959]"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="mt-2 text-[22px] tracking-[0.06em] text-[#3a342e]">
+                {book.current_page ?? 0} / {book.total_pages}
+              </p>
+            </div>
+          ) : null}
+
+          {book.status === 'finished' && rating > 0 ? (
+            <div
+              className="mt-6 flex gap-5"
+              role="img"
+              aria-label={`Rated ${rating} out of 5`}
+            >
+              {[1, 2, 3, 4, 5].map((value) => (
+                <Star key={value} filled={value <= rating} />
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="flex shrink-0 items-start gap-2 pt-3 text-[22px] tracking-[0.1em] text-[#3a342e]">
+          <span>{status}</span>
+          <svg
+            viewBox="0 0 10 6"
+            aria-hidden="true"
+            className="mt-2 h-[7px] w-[11px]"
+            fill="#3a342e"
+          >
+            <path d="M0 0h10L5 6z" />
+          </svg>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+export function ShelfView({ books }: { books: Book[] }) {
+  return (
+    <section className="w-full">
+      <h1 className="font-display text-[60px] font-bold">My Shelf</h1>
+
+      {books.length === 0 ? (
+        <p className="mt-8 text-base text-[#6b6357]">Nothing here yet.</p>
+      ) : (
+        <ul className="mt-12">
+          {books.map((book) => (
+            <BookRow key={book.id} book={book} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
 
 export default function Shelf() {
   const { isAuthenticated, isLoading } = useAuth0()
   const { data: books, isPending, isError } = useBooks()
 
   if (isLoading || (isAuthenticated && isPending)) {
-    return <p>Loading</p>
+    return (
+      <section className="w-full">
+        <h1 className="font-display text-[60px] font-bold">My Shelf</h1>
+        <p className="mt-8 text-[22px] text-[#6b6357]">Loading your shelf...</p>
+      </section>
+    )
   }
 
   if (isError) {
-    return <p>Something went wrong</p>
+    return (
+      <section className="w-full">
+        <h1 className="font-display text-[60px] font-bold">My Shelf</h1>
+        <p className="mt-8 text-[22px] text-[#b91c1c]">
+          Something went wrong loading your shelf.
+        </p>
+      </section>
+    )
   }
 
-  return (
-    <>
-      <h1>Shelf</h1>
-      {!books || books.length === 0 ? (
-        <p>Nothing here yet.</p>
-      ) : (
-        <ul>
-          {books.map((book) => (
-            <li key={book.id}>
-              <Link to={`/books/${book.id}`}>{book.title}</Link>
-              <span> {book.author}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  )
+  return <ShelfView books={books ?? []} />
 }

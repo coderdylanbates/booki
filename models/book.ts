@@ -8,4 +8,5 @@ export interface Book {
   total_pages: number | null
   rating: number | null
   review: string | null
+  cover_url?: string | null
 }

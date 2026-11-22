@@ -11,3 +11,15 @@ export async function getBooks(token: string): Promise<Book[]> {
 
   return response.body as Book[]
 }
+
+export async function createBook(
+  token: string,
+  book: { title: string; author: string },
+): Promise<Book> {
+  const response = await request
+    .post(`${rootURL}/books`)
+    .set('Authorization', `Bearer ${token}`)
+    .send(book)
+
+  return response.body as Book
+}

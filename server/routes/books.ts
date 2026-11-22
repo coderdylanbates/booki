@@ -29,4 +29,48 @@ router.get('/', checkJwt, async (req: JwtRequest, res) => {
   }
 })
 
+router.post('/', checkJwt, async (req: JwtRequest, res) => {
+  const auth0Id = req.auth?.sub
+  if (!auth0Id) {
+    res.sendStatus(StatusCodes.UNAUTHORIZED)
+    return
+  }
+
+  const { title, author } = req.body ?? {}
+  const cleanTitle = typeof title === 'string' ? title.trim() : ''
+  const cleanAuthor = typeof author === 'string' ? author.trim() : ''
+
+  if (!cleanTitle || !cleanAuthor) {
+    res
+      .status(StatusCodes.BAD_REQUEST)
+      .json({ message: 'Title and author are required' })
+    return
+  }
+
+  if (cleanTitle.length > 200 || cleanAuthor.length > 200) {
+    res
+      .status(StatusCodes.BAD_REQUEST)
+      .json({ message: 'Title and author must be 200 characters or fewer' })
+    return
+  }
+
+  try {
+    const user = await userDb.getUserByAuth0Id(auth0Id)
+    if (!user) {
+      res
+        .status(StatusCodes.UNAUTHORIZED)
+        .json({ message: 'No user for this account' })
+      return
+    }
+
+    const book = await bookDb.createBook(user.id, cleanTitle, cleanAuthor)
+    res.status(StatusCodes.CREATED).json(book)
+  } catch (error) {
+    console.log(error)
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: 'Database error. Book was not added.' })
+  }
+})
+
 export default router
