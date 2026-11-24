@@ -72,6 +72,81 @@ describe('GET /api/v1/books', () => {
   })
 })
 
+describe('GET /api/v1/books/:id', () => {
+  const book = {
+    id: 1,
+    user_id: 1,
+    title: 'Protocols',
+    author: 'Andrew Huberman',
+    status: 'wishlist',
+    current_page: null,
+    total_pages: 688,
+    rating: null,
+    review: null,
+  }
+
+  it("returns the signed-in person's book", async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue({
+      id: 1,
+      auth0_id: 'auth0|jane',
+      name: 'Jane Doe',
+      email: 'jane.doe@gmail.com',
+    })
+    vi.mocked(bookDb.getBookForUser).mockResolvedValue(book)
+
+    const res = await request(server).get('/api/v1/books/1')
+
+    expect(res.status).toBe(200)
+    expect(res.body.title).toBe('Protocols')
+    expect(bookDb.getBookForUser).toHaveBeenCalledWith(1, 1)
+  })
+
+  it('rejects an id that is not a number', async () => {
+    const res = await request(server).get('/api/v1/books/abc')
+
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ message: 'Book id must be a number' })
+    expect(bookDb.getBookForUser).not.toHaveBeenCalled()
+  })
+
+  it('returns 404 when the signed-in person has no users row', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue(undefined)
+
+    const res = await request(server).get('/api/v1/books/1')
+
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({ message: 'User not found' })
+    expect(bookDb.getBookForUser).not.toHaveBeenCalled()
+  })
+
+  it('returns 404 when that person does not have the book', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue({
+      id: 1,
+      auth0_id: 'auth0|jane',
+      name: 'Jane Doe',
+      email: 'jane.doe@gmail.com',
+    })
+    vi.mocked(bookDb.getBookForUser).mockResolvedValue(undefined)
+
+    const res = await request(server).get('/api/v1/books/1')
+
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({ message: 'Book not found' })
+  })
+
+  it('returns 500 when the database fails', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.mocked(userDb.getUserByAuth0Id).mockRejectedValue(
+      new Error('database is down'),
+    )
+
+    const res = await request(server).get('/api/v1/books/1')
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({ message: 'Could not load the book' })
+  })
+})
+
 describe('POST /api/v1/books', () => {
   it('adds a book to the shelf', async () => {
     vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue({
