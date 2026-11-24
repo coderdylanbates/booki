@@ -71,3 +71,55 @@ describe('GET /api/v1/books', () => {
     expect(res.body).toEqual({ message: 'Something went wrong' })
   })
 })
+
+describe('POST /api/v1/books', () => {
+  it('adds a book to the shelf', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue({
+      id: 1,
+      auth0_id: 'auth0|jane',
+      name: 'Jane Doe',
+      email: 'jane.doe@gmail.com',
+    })
+    vi.mocked(bookDb.createBook).mockResolvedValue({
+      id: 9,
+      user_id: 1,
+      title: 'Winnie the Pooh',
+      author: 'A. A. Milne',
+      status: 'wishlist',
+      current_page: null,
+      total_pages: null,
+      rating: null,
+      review: null,
+    })
+
+    const res = await request(server)
+      .post('/api/v1/books')
+      .send({ title: 'Winnie the Pooh', author: 'A. A. Milne' })
+
+    expect(res.status).toBe(201)
+    expect(res.body.title).toBe('Winnie the Pooh')
+    expect(bookDb.createBook).toHaveBeenCalledWith(
+      1,
+      'Winnie the Pooh',
+      'A. A. Milne',
+    )
+  })
+
+  it('rejects a book with no title', async () => {
+    const res = await request(server)
+      .post('/api/v1/books')
+      .send({ title: '   ', author: 'A. A. Milne' })
+
+    expect(res.status).toBe(400)
+    expect(bookDb.createBook).not.toHaveBeenCalled()
+  })
+
+  it('rejects a title longer than 200 characters', async () => {
+    const res = await request(server)
+      .post('/api/v1/books')
+      .send({ title: 'a'.repeat(201), author: 'A. A. Milne' })
+
+    expect(res.status).toBe(400)
+    expect(bookDb.createBook).not.toHaveBeenCalled()
+  })
+})

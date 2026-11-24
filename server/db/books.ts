@@ -10,3 +10,22 @@ export async function getBookForUser(bookId: number, userId: number) {
   const book = await db('books').where({ id: bookId, user_id: userId }).first()
   return book as Book | undefined
 }
+
+export async function createBook(
+  userId: number,
+  title: string,
+  author: string,
+) {
+  const [insertedId] = await db('books').insert({
+    user_id: userId,
+    title,
+    author,
+    status: 'wishlist',
+  })
+
+  const book = await db('books')
+    .where({ id: Number(insertedId) })
+    .first()
+
+  return book as Book
+}
