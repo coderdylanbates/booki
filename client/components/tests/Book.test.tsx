@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
+
+import Book from '../Book.tsx'
+import { useBook } from '../../hooks/useBooks.ts'
+
+vi.mock('../../hooks/useBooks.ts', () => ({
+  useBook: vi.fn(),
+}))
+
+afterEach(() => {
+  cleanup()
+})
+
+function renderBook(path: string) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/books/:id" element={<Book />} />
+      </Routes>
+    </MemoryRouter>,
+  )
+}
+
+describe('Book', () => {
+  it("shows the signed-in person's book", () => {
+    vi.mocked(useBook).mockReturnValue({
+      data: {
+        id: 1,
+        user_id: 1,
+        title: 'Protocols',
+        author: 'Andrew Huberman',
+        status: 'wishlist',
+        current_page: null,
+        total_pages: 688,
+        rating: null,
+        review: null,
+      },
+      isPending: false,
+      isError: false,
+    } as ReturnType<typeof useBook>)
+
+    renderBook('/books/1')
+
+    expect(screen.getByRole('heading', { name: 'Protocols' })).toBeTruthy()
+    expect(screen.getByText('Andrew Huberman')).toBeTruthy()
+    expect(screen.getByText('Wishlist')).toBeTruthy()
+    expect(screen.getByText('0 / 688 pages')).toBeTruthy()
+  })
+
+  it('shows book not found when the book cannot be loaded', () => {
+    vi.mocked(useBook).mockReturnValue({
+      data: undefined,
+      isPending: false,
+      isError: true,
+    } as ReturnType<typeof useBook>)
+
+    renderBook('/books/1')
+
+    expect(
+      screen.getByRole('heading', { name: 'Book not found!' }),
+    ).toBeTruthy()
+  })
+})
