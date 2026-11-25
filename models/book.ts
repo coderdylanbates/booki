@@ -9,4 +9,5 @@ export interface Book {
   rating: number | null
   review: string | null
   cover_url?: string | null
+  google_books_id?: string | null
 }
