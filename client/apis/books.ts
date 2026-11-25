@@ -22,7 +22,7 @@ export async function getBook(token: string, id: number): Promise<Book> {
 
 export async function createBook(
   token: string,
-  book: { title: string; author: string },
+  book: { google_books_id: string },
 ): Promise<Book> {
   const response = await request
     .post(`${rootURL}/books`)

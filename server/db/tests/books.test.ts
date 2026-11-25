@@ -56,14 +56,26 @@ describe('getBookForUser', () => {
 
 describe('createBook', () => {
   it('adds the book to that person as a wishlist item', async () => {
-    const book = await createBook(1, 'Winnie the Pooh', 'A. A. Milne')
+    const googleBook = {
+      google_books_id: 'test-google-book-id',
+      title: 'Winnie the Pooh',
+      author: 'A. A. Milne',
+      cover_url: 'https://example.com/cover.jpg',
+      total_pages: 160,
+    }
+
+    const book = await createBook(1, googleBook)
 
     expect(book).toMatchObject({
       user_id: 1,
+      google_books_id: 'test-google-book-id',
       title: 'Winnie the Pooh',
       author: 'A. A. Milne',
+      cover_url: 'https://example.com/cover.jpg',
+      total_pages: 160,
       status: 'wishlist',
     })
+
     expect(typeof book.id).toBe('number')
 
     const books = await getBooksByUserId(1)

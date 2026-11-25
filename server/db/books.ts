@@ -1,5 +1,5 @@
 import db from './connection.ts'
-import { Book } from '../../models/book.ts'
+import { Book, GoogleBook } from '../../models/book.ts'
 
 export async function getBooksByUserId(userId: number) {
   const books = await db('books').where({ user_id: userId }).select()
@@ -11,23 +11,22 @@ export async function getBookForUser(bookId: number, userId: number) {
   return book as Book | undefined
 }
 
-export async function createBook(
-  userId: number,
-  title: string,
-  author: string,
-) {
+export async function createBook(userId: number, book: GoogleBook) {
   const [insertedId] = await db('books').insert({
     user_id: userId,
-    title,
-    author,
+    google_books_id: book.google_books_id,
+    title: book.title,
+    author: book.author,
+    cover_url: book.cover_url,
+    total_pages: book.total_pages,
     status: 'wishlist',
   })
 
-  const book = await db('books')
+  const savedBook = await db('books')
     .where({ id: Number(insertedId) })
     .first()
 
-  return book as Book
+  return savedBook as Book
 }
 
 export async function deleteBook(bookId: number, userId: number) {

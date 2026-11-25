@@ -16,6 +16,10 @@ export function useSearchBooks(query: string) {
         authorizationParams: { audience },
       })
 
+      if (!token) {
+        throw new Error('Access token is missing')
+      }
+
       return searchBooks(token, query.trim())
     },
     staleTime: 1000 * 60 * 5,
