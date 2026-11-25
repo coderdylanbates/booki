@@ -6,6 +6,11 @@ export async function getBooksByUserId(userId: number) {
   return books as Book[]
 }
 
+export async function getBookForUser(bookId: number, userId: number) {
+  const book = await db('books').where({ id: bookId, user_id: userId }).first()
+  return book as Book | undefined
+}
+
 export async function createBook(
   userId: number,
   title: string,

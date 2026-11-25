@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest'
 
 import connection from '../connection.ts'
-import { createBook, getBooksByUserId } from '../books.ts'
+import { createBook, getBookForUser, getBooksByUserId } from '../books.ts'
 
 beforeAll(async () => {
   await connection.migrate.latest()
@@ -31,6 +31,21 @@ describe('getBooksByUserId', () => {
     const books = await getBooksByUserId(99)
 
     expect(books).toEqual([])
+  })
+})
+
+describe('getBookForUser', () => {
+  it("returns that person's book", async () => {
+    const book = await getBookForUser(1, 1)
+
+    expect(book?.title).toBe('Protocols')
+    expect(book?.user_id).toBe(1)
+  })
+
+  it("does not return someone else's book", async () => {
+    const book = await getBookForUser(1, 99)
+
+    expect(book).toBeUndefined()
   })
 })
 
