@@ -11,3 +11,11 @@ export interface Book {
   cover_url?: string | null
   google_books_id?: string | null
 }
+
+export interface GoogleBook {
+  google_books_id: string
+  title: string
+  author: string
+  cover_url: string | null
+  total_pages: number | null
+}

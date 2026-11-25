@@ -1,3 +1,4 @@
+import { searchBooks } from '../services/googleBooks.ts'
 import { Router } from 'express'
 import { StatusCodes } from 'http-status-codes'
 
@@ -6,6 +7,26 @@ import * as bookDb from '../db/books.ts'
 import * as userDb from '../db/users.ts'
 
 const router = Router()
+
+router.get('/search', checkJwt, async (req: JwtRequest, res) => {
+  const query = req.query.q
+
+  if (typeof query !== 'string' || query.trim().length < 2) {
+    res.status(StatusCodes.BAD_REQUEST).json({
+      message: 'Search query must be at least 2 characters',
+    })
+    return
+  }
+
+  try {
+    const books = await searchBooks(query.trim())
+    res.json(books)
+  } catch {
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      message: 'Could not search Google Books',
+    })
+  }
+})
 
 router.get('/', checkJwt, async (req: JwtRequest, res) => {
   const auth0Id = req.auth?.sub
