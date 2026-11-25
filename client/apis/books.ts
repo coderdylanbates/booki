@@ -31,3 +31,9 @@ export async function createBook(
 
   return response.body as Book
 }
+
+export async function deleteBook(token: string, id: number): Promise<void> {
+  await request
+    .delete(`${rootURL}/books/${id}`)
+    .set('Authorization', `Bearer ${token}`)
+}
