@@ -29,3 +29,12 @@ export async function createBook(
 
   return book as Book
 }
+
+export async function deleteBook(bookId: number, userId: number) {
+  return db('books')
+    .where({
+      id: bookId,
+      user_id: userId,
+    })
+    .delete()
+}

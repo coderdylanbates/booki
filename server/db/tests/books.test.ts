@@ -1,7 +1,12 @@
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest'
 
 import connection from '../connection.ts'
-import { createBook, getBookForUser, getBooksByUserId } from '../books.ts'
+import {
+  createBook,
+  getBookForUser,
+  getBooksByUserId,
+  deleteBook,
+} from '../books.ts'
 
 beforeAll(async () => {
   await connection.migrate.latest()
@@ -63,5 +68,34 @@ describe('createBook', () => {
 
     const books = await getBooksByUserId(1)
     expect(books).toHaveLength(4)
+  })
+})
+
+describe('deleteBook', () => {
+  it('deletes a book from the shelf', async () => {
+    const deleted = await deleteBook(1, 1)
+
+    expect(deleted).toBe(1)
+
+    const books = await getBooksByUserId(1)
+
+    expect(books).toHaveLength(2)
+    expect(books.find((book) => book.id === 1)).toBeUndefined()
+  })
+
+  it('does not delete another user’s book', async () => {
+    const deleted = await deleteBook(1, 99)
+
+    expect(deleted).toBe(0)
+
+    const book = await getBookForUser(1, 1)
+
+    expect(book).toBeDefined()
+  })
+
+  it('returns zero when the book does not exist', async () => {
+    const deleted = await deleteBook(999, 1)
+
+    expect(deleted).toBe(0)
   })
 })

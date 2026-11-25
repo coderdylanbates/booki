@@ -2,6 +2,7 @@ import { useAuth0 } from '@auth0/auth0-react'
 import { Link } from 'react-router'
 
 import { useBooks } from '../hooks/useBooks.ts'
+import { useDeleteBook } from '../hooks/useDeleteBook.ts'
 import type { Book } from '../../models/book.ts'
 
 const statusLabels: Record<string, string> = {
@@ -54,7 +55,15 @@ function Cover({ book }: { book: Book }) {
   )
 }
 
-function BookRow({ book }: { book: Book }) {
+function BookRow({
+  book,
+  onDelete,
+  isDeleting,
+}: {
+  book: Book
+  onDelete: (id: number) => void
+  isDeleting: boolean
+}) {
   const status = statusLabels[book.status] ?? book.status
   const rating = book.rating ?? 0
   const progress =
@@ -117,12 +126,30 @@ function BookRow({ book }: { book: Book }) {
             <path d="M0 0h10L5 6z" />
           </svg>
         </div>
+        <button
+          type="button"
+          title="Delete book"
+          aria-label={`Delete ${book.title}`}
+          disabled={isDeleting}
+          onClick={() => onDelete(book.id)}
+          className="h-10 w-10 shrink-0 text-3xl font-bold text-red-600 hover:text-red-800 disabled:opacity-50"
+        >
+          &times;
+        </button>
       </div>
     </li>
   )
 }
 
-export function ShelfView({ books }: { books: Book[] }) {
+export function ShelfView({
+  books,
+  onDelete,
+  isDeleting,
+}: {
+  books: Book[]
+  onDelete: (id: number) => void
+  isDeleting: boolean
+}) {
   return (
     <section className="w-full">
       <h1 className="font-display text-[60px] font-bold">My Shelf</h1>
@@ -132,7 +159,12 @@ export function ShelfView({ books }: { books: Book[] }) {
       ) : (
         <ul className="mt-12">
           {books.map((book) => (
-            <BookRow key={book.id} book={book} />
+            <BookRow
+              key={book.id}
+              book={book}
+              onDelete={onDelete}
+              isDeleting={isDeleting}
+            />
           ))}
         </ul>
       )}
@@ -143,6 +175,12 @@ export function ShelfView({ books }: { books: Book[] }) {
 export default function Shelf() {
   const { isAuthenticated, isLoading } = useAuth0()
   const { data: books, isPending, isError } = useBooks()
+
+  const deleteBookMutation = useDeleteBook()
+
+  function handleDelete(id: number) {
+    deleteBookMutation.mutate(id)
+  }
 
   if (isLoading || (isAuthenticated && isPending)) {
     return (
@@ -164,5 +202,19 @@ export default function Shelf() {
     )
   }
 
-  return <ShelfView books={books ?? []} />
+  return (
+    <>
+      {deleteBookMutation.isError && (
+        <p role="alert" className="mb-4 text-red-600">
+          Could not delete the book. Please try again.
+        </p>
+      )}
+
+      <ShelfView
+        books={books ?? []}
+        onDelete={handleDelete}
+        isDeleting={deleteBookMutation.isPending}
+      />
+    </>
+  )
 }
