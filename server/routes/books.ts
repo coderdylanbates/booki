@@ -108,4 +108,45 @@ router.post('/', checkJwt, async (req: JwtRequest, res) => {
   }
 })
 
+router.delete('/:id', checkJwt, async (req: JwtRequest, res) => {
+  const auth0Id = req.auth?.sub
+
+  if (!auth0Id) {
+    res.sendStatus(StatusCodes.UNAUTHORIZED)
+    return
+  }
+
+  const bookId = Number(req.params.id)
+
+  if (!Number.isInteger(bookId) || bookId <= 0) {
+    res
+      .status(StatusCodes.BAD_REQUEST)
+      .json({ message: 'Book id must be a positive integer' })
+    return
+  }
+
+  try {
+    const user = await userDb.getUserByAuth0Id(auth0Id)
+
+    if (!user) {
+      res.status(StatusCodes.NOT_FOUND).json({ message: 'User not found' })
+      return
+    }
+
+    const deleted = await bookDb.deleteBook(bookId, user.id)
+
+    if (deleted === 0) {
+      res.status(StatusCodes.NOT_FOUND).json({ message: 'Book not found' })
+      return
+    }
+
+    res.sendStatus(StatusCodes.NO_CONTENT)
+  } catch (error) {
+    console.log(error)
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: 'Could not delete the book' })
+  }
+})
+
 export default router

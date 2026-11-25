@@ -198,3 +198,62 @@ describe('POST /api/v1/books', () => {
     expect(bookDb.createBook).not.toHaveBeenCalled()
   })
 })
+
+describe('DELETE /api/v1/books/:id', () => {
+  const user = {
+    id: 1,
+    auth0_id: 'auth0|jane',
+    name: 'Jane Doe',
+    email: 'jane.doe@gmail.com',
+  }
+
+  it('deletes a book from the shelf', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue(user)
+    vi.mocked(bookDb.deleteBook).mockResolvedValue(1)
+
+    const res = await request(server).delete('/api/v1/books/1')
+
+    expect(res.status).toBe(204)
+    expect(bookDb.deleteBook).toHaveBeenCalledWith(1, 1)
+  })
+
+  it('returns 404 when the book is not found', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue(user)
+    vi.mocked(bookDb.deleteBook).mockResolvedValue(0)
+
+    const res = await request(server).delete('/api/v1/books/999')
+
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({ message: 'Book not found' })
+  })
+
+  it('rejects an invalid book id', async () => {
+    const res = await request(server).delete('/api/v1/books/abc')
+
+    expect(res.status).toBe(400)
+    expect(bookDb.deleteBook).not.toHaveBeenCalled()
+  })
+
+  it('returns 404 when the user does not exist', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue(undefined)
+
+    const res = await request(server).delete('/api/v1/books/1')
+
+    expect(res.status).toBe(404)
+    expect(bookDb.deleteBook).not.toHaveBeenCalled()
+  })
+
+  it('returns 500 when the database fails', async () => {
+    vi.mocked(userDb.getUserByAuth0Id).mockResolvedValue(user)
+    vi.mocked(bookDb.deleteBook).mockRejectedValue(
+      new Error('database is down'),
+    )
+
+    const res = await request(server).delete('/api/v1/books/1')
+
+    expect(res.status).toBe(500)
+    expect(res.body).toEqual({
+      message: 'Could not delete the book',
+    })
+  })
+})
