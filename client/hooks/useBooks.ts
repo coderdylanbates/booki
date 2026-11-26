@@ -15,6 +15,10 @@ export function useBooks() {
       const token = await getAccessTokenSilently({
         authorizationParams: { audience },
       })
+      if (!token) {
+        throw new Error('Access token is missing')
+      }
+
       return getBooks(token)
     },
   })
@@ -30,6 +34,10 @@ export function useBook(id: number) {
       const token = await getAccessTokenSilently({
         authorizationParams: { audience },
       })
+      if (!token) {
+        throw new Error('Access token is missing')
+      }
+
       return getBook(token, id)
     },
   })

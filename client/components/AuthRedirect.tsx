@@ -31,6 +31,10 @@ export default function AuthRedirect() {
 
         const token = await getAccessTokenSilently()
 
+        if (!token) {
+          throw new Error('Access token is missing')
+        }
+
         await saveUser(
           {
             name: user.name || user.nickname || user.email,

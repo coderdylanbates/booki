@@ -10,13 +10,15 @@ export function useAddBook() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (book: { title: string; author: string }) => {
+    mutationFn: async (book: { google_books_id: string }) => {
       const token = await getAccessTokenSilently({
         authorizationParams: { audience },
       })
+
       if (!token) {
         throw new Error('No access token')
       }
+
       return createBook(token, book)
     },
     onSuccess: () => {

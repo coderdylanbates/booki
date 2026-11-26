@@ -174,7 +174,7 @@ export function ShelfView({
 
 export default function Shelf() {
   const { isAuthenticated, isLoading } = useAuth0()
-  const { data: books, isPending, isError } = useBooks()
+  const { data: books, isPending, isError, error } = useBooks()
 
   const deleteBookMutation = useDeleteBook()
 
@@ -192,6 +192,7 @@ export default function Shelf() {
   }
 
   if (isError) {
+    console.log('Shelf error:', error)
     return (
       <section className="w-full">
         <h1 className="font-display text-[60px] font-bold">My Shelf</h1>
